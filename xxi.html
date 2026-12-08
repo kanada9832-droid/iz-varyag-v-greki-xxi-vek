@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Интерактивный плакат: Из варяг в греки в XXI веке</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --ink: #0f172a;
+    --ink-muted: #475569;
+    --border: #e2e8f0;
+    --navy: #0f2942;
+    --navy-light: #1e3a5f;
+    --amber: #d97706;
+    --blue: #0284c7;
+    --red: #dc2626;
+    --green: #059669;
+    --violet: #7c3aed;
+    --shadow: 0 10px 30px -10px rgba(15, 41, 66, 0.14);
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  header {
+    background: linear-gradient(135deg, #0b1f33 0%, #163a5c 60%, #1b4d6e 100%);
+    color: #fff;
+    padding: 18px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 4px 20px rgba(11, 31, 51, 0.25);
+    position: relative;
+    z-index: 10;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-badge {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+
+  .brand p {
+    font-size: 0.85rem;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+
+  .header-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .nav-tab {
+    background: rgba(255,255,255,0.1);
+    color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .nav-tab:hover {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+  }
+
+  .nav-tab.active {
+    background: #ffffff;
+    color: var(--navy);
+    border-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+  }
+
+  /* Main Workspace */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(420px, 1.15fr) minmax(380px, 1fr);
+    gap: 20px;
+    padding: 20px 24px 28px;
+    max-width: 1600px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: start;
+  }
+
+  @media (max-width: 1024px) {
+    .workspace {
+      grid-template-columns: 1fr;
+      padding: 14px;
+    }
+  }
+
+  /* Map Card */
+  .map-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .map-toolbar {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .toolbar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .toolbar-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+  }
+
+  .btn-reset {
+    background: #fff;
+    border: 1px solid var(--border);
+    color: var(--navy);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-reset:hover { background: #f1f5f9; }
+
+  .layer-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .layer-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s ease;
+  }
+
+  .layer-pill .swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .layer-pill.off {
+    opacity: 0.42;
+    background: #f1f5f9;
+    text-decoration: line-through;
+  }
+
+  .layer-pill:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+
+  /* SVG Map */
+  .map-viewport {
+    position: relative;
+    background: #d8e9f5;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  svg#europe-map {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+  }
+
+  .land-bg { fill: #f3efe6; }
+  .water { fill: #cde4f5; stroke: #8fb8d6; stroke-width: 1; }
+  .island { fill: #f3efe6; stroke: #8fb8d6; stroke-width: 0.8; }
+  .graticule { stroke: rgba(15, 41, 66, 0.06); stroke-width: 0.8; stroke-dasharray: 3 3; }
+
+  .three-seas-bg {
+    fill: rgba(124, 58, 237, 0.09);
+    stroke: rgba(124, 58, 237, 0.35);
+    stroke-width: 1.2;
+    stroke-dasharray: 4 4;
+    transition: opacity 0.3s ease;
+  }
+  .three-seas-bg.hidden { opacity: 0; }
+
+  .belarus-shape {
+    fill: #dcece2;
+    stroke: #15803d;
+    stroke-width: 2;
+    filter: drop-shadow(0 2px 6px rgba(21, 128, 61, 0.2));
+  }
+
+  .river {
+    fill: none;
+    stroke: #7db4d8;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    opacity: 0.8;
+  }
+
+  .route-group { transition: opacity 0.3s ease; }
+  .route-group.hidden { opacity: 0; pointer-events: none; }
+  .route-group.dimmed { opacity: 0.2; }
+
+  .route-glow {
+    fill: none;
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.16;
+  }
+
+  .route-line {
+    fill: none;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #route-ancient .route-line {
+    animation: march 28s linear infinite;
+  }
+
+  @keyframes march {
+    to { stroke-dashoffset: -300; }
+  }
+
+  .sea-label {
+    font-size: 10px;
+    font-weight: 700;
+    fill: #4b7da1;
+    letter-spacing: 0.12em;
+    font-style: italic;
+    pointer-events: none;
+  }
+
+  .country-label {
+    font-size: 11px;
+    font-weight: 600;
+    fill: #8c8577;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: none;
+  }
+
+  .by-country {
+    font-size: 12.5px;
+    font-weight: 800;
+    fill: #14532d;
+    letter-spacing: 0.12em;
+  }
+
+  .city-dot { fill: #475569; stroke: #fff; stroke-width: 1; }
+  .by-dot { fill: #15803d; stroke: #fff; stroke-width: 1.4; }
+  .city-label {
+    font-size: 9.5px;
+    font-weight: 600;
+    fill: #334155;
+    paint-order: stroke;
+    stroke: rgba(255,255,255,0.85);
+    stroke-width: 2.5px;
+    pointer-events: none;
+  }
+  .by-city {
+    fill: #0f2942;
+    font-weight: 800;
+    font-size: 10.5px;
+  }
+
+  /* Markers */
+  .map-marker {
+    cursor: pointer;
+    outline: none;
+  }
+
+  .marker-pulse {
+    opacity: 0.28;
+    transform-origin: center;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .map-marker:hover .marker-core,
+  .map-marker.active .marker-core {
+    transform: scale(1.18);
+    filter: drop-shadow(0 4px 10px rgba(15, 23, 42, 0.35));
+  }
+
+  .marker-core {
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .map-marker.active .marker-pulse {
+    animation: pulseRing 1.8s ease-out infinite;
+  }
+
+  @keyframes pulseRing {
+    0% { transform: scale(0.95); opacity: 0.45; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+
+  .marker-num {
+    fill: #ffffff;
+    font-size: 12px;
+    font-weight: 800;
+    pointer-events: none;
+  }
+
+  .map-hint {
+    padding: 10px 18px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Right Panel */
+  .info-panel {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .panel-view {
+    display: none;
+    padding: 22px 24px;
+    animation: fadeIn 0.25s ease;
+  }
+
+  .panel-view.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Marker Detail View */
+  .point-stepper {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .step-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .step-dot:hover { border-color: var(--navy); color: var(--navy); }
+  .step-dot.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+    transform: scale(1.08);
+  }
+
+  .badge-tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px 10px;
+    border-radius: 6px;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .detail-title {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.25;
+  }
+
+  .detail-subtitle {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    font-weight: 600;
+    margin-top: 4px;
+    margin-bottom: 14px;
+  }
+
+  .detail-summary {
+    font-size: 0.96rem;
+    color: var(--ink);
+    background: var(--surface-soft);
+    border-left: 4px solid var(--navy);
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 16px;
+  }
+
+  .metric-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 16px;
+  }
+
+  .metric-box span { font-size: 0.82rem; color: #1e40af; font-weight: 600; }
+  .metric-box strong { font-size: 1.05rem; color: #0f2942; font-weight: 800; }
+
+  .facts-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .facts-list li {
+    position: relative;
+    padding-left: 20px;
+    font-size: 0.92rem;
+    color: #1e293b;
+  }
+
+  .facts-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--blue);
+  }
+
+  .belarus-callout {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 12px;
+    padding: 13px 15px;
+    margin-bottom: 18px;
+  }
+
+  .belarus-callout h4 {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #047857;
+    margin-bottom: 4px;
+  }
+
+  .belarus-callout p {
+    font-size: 0.89rem;
+    color: #064e3b;
+  }
+
+  .nav-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .btn-nav {
+    flex: 1;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--navy);
+    transition: all 0.15s;
+  }
+
+  .btn-nav:hover { background: #f1f5f9; }
+  .btn-nav.primary {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+  .btn-nav.primary:hover { background: var(--navy-light); }
+
+  /* Comparison Cards */
+  .section-heading {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+
+  .section-sub {
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+    margin-bottom: 16px;
+  }
+
+  .project-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: var(--surface-soft);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+
+  .project-card:hover {
+    border-color: var(--navy);
+    box-shadow: 0 4px 14px rgba(15,41,66,0.08);
+    background: #fff;
+  }
+
+  .project-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .project-card h3 {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .project-type {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    color: #334155;
+    white-space: nowrap;
+  }
+
+  .project-card p {
+    font-size: 0.86rem;
+    color: #334155;
+    margin-bottom: 6px;
+  }
+
+  .project-status {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #047857;
+  }
+
+  /* Pros & Cons View */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .filter-btn {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .filter-btn.active {
+    background: var(--navy);
+    color: #fff;
+    border-color: var(--navy);
+  }
+
+  .pc-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .pc-block {
+    border-radius: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+  }
+
+  .pc-block.pro {
+    background: #f0fdf4;
+    border-color: #bbf7d0;
+  }
+
+  .pc-block.con {
+    background: #fef2f2;
+    border-color: #fecaca;
+  }
+
+  .pc-block h3 {
+    font-size: 0.92rem;
+    font-weight: 800;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .pc-block.pro h3 { color: #166534; }
+  .pc-block.con h3 { color: #991b1b; }
+
+  .pc-item {
+    background: rgba(255,255,255,0.82);
+    border-radius: 8px;
+    padding: 9px 12px;
+    margin-bottom: 8px;
+    font-size: 0.86rem;
+    border: 1px solid rgba(0,0,0,0.05);
+  }
+  .pc-item:last-child { margin-bottom: 0; }
+  .pc-item strong { display: block; color: var(--ink); margin-bottom: 2px; }
+  .pc-item.hidden { display: none; }
+
+  /* Conclusion & Quiz View */
+  .conclusion-box {
+    background: linear-gradient(135deg, #f0f9ff 0%, #eff6ff 100%);
+    border: 1px solid #bae6fd;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    font-size: 0.92rem;
+    color: #0c4a6e;
+  }
+
+  .conclusion-box h3 {
+    font-size: 1rem;
+    margin-bottom: 6px;
+    color: #0f2942;
+  }
+
+  .quiz-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+  }
+
+  .quiz-q {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 12px;
+  }
+
+  .quiz-opts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .quiz-opt {
+    text-align: left;
+    padding: 10px 13px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+    font-size: 0.87rem;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .quiz-opt:hover:not(:disabled) {
+    border-color: var(--blue);
+    background: #f0f9ff;
+  }
+
+  .quiz-opt.correct {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+    font-weight: 700;
+  }
+
+  .quiz-opt.wrong {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #7f1d1d;
+  }
+
+  .quiz-feedback {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    padding: 10px 12px;
+    border-radius: 8px;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+
+  .quiz-footer {
+    margin-top: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  footer {
+    text-align: center;
+    padding: 12px 20px;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">🧭</div>
+    <div>
+      <h1>Из варяг в греки в XXI веке</h1>
+      <p>Интерактивный плакат: современные трансевропейские коридоры и союзы по оси «Север — Юг»</p>
+    </div>
+  </div>
+  <nav class="header-nav" aria-label="Разделы плаката">
+    <button class="nav-tab active" data-tab="explorer">📍 Карта и метки</button>
+    <button class="nav-tab" data-tab="projects">🚆 Проекты и союзы</button>
+    <button class="nav-tab" data-tab="proscons">⚖️ Плюсы и минусы</button>
+    <button class="nav-tab" data-tab="quiz">✅ Итог и тест</button>
+  </nav>
+</header>
+
+<main class="workspace">
+  <!-- LEFT: INTERACTIVE MAP -->
+  <section class="map-card" aria-label="Интерактивная карта маршрутов">
+    <div class="map-toolbar">
+      <div class="toolbar-top">
+        <span class="toolbar-title">Слои карты (нажмите, чтобы включить / скрыть)</span>
+        <button class="btn-reset" id="resetLayersBtn">Показать все слои</button>
+      </div>
+      <div class="layer-toggles">
+        <button class="layer-pill" data-layer="ancient">
+          <span class="swatch" style="background:#d97706"></span>Древний путь (IX–XII вв.)
+        </button>
+        <button class="layer-pill" data-layer="e40">
+          <span class="swatch" style="background:#0284c7"></span>Водный путь E40
+        </button>
+        <button class="layer-pill" data-layer="corridor9">
+          <span class="swatch" style="background:#dc2626"></span>Коридор № IX
+        </button>
+        <button class="layer-pill" data-layer="viking">
+          <span class="swatch" style="background:#059669"></span>Поезд «Викинг»
+        </button>
+        <button class="layer-pill" data-layer="viacarpatia">
+          <span class="swatch" style="background:#7c3aed"></span>Via Carpatia и «Триморье»
+        </button>
+      </div>
+    </div>
+
+    <div class="map-viewport">
+      <svg id="europe-map" viewBox="0 0 740 760" xmlns="http://www.w3.org/2000/svg">
+        <!-- Land background -->
+        <rect x="0" y="0" width="740" height="760" class="land-bg"/>
+
+        <!-- Graticule -->
+        <line x1="35.8" y1="760.0" x2="35.8" y2="0.0" class="graticule"/>
+<line x1="155.2" y1="760.0" x2="155.2" y2="0.0" class="graticule"/>
+<line x1="274.5" y1="760.0" x2="274.5" y2="0.0" class="graticule"/>
+<line x1="393.9" y1="760.0" x2="393.9" y2="0.0" class="graticule"/>
+<line x1="513.2" y1="760.0" x2="513.2" y2="0.0" class="graticule"/>
+<line x1="632.6" y1="760.0" x2="632.6" y2="0.0" class="graticule"/>
+<line x1="0.0" y1="719.9" x2="740.0" y2="719.9" class="graticule"/>
+<line x1="0.0" y1="579.6" x2="740.0" y2="579.6" class="graticule"/>
+<line x1="0.0" y1="426.4" x2="740.0" y2="426.4" class="graticule"/>
+<line x1="0.0" y1="256.3" x2="740.0" y2="256.3" class="graticule"/>
+<line x1="0.0" y1="63.5" x2="740.0" y2="63.5" class="graticule"/>
+
+        <!-- Three Seas Shaded Belt -->
+        <path id="three-seas-zone" d="M 143.2,295.4 L 241.1,281.3 L 300.8,230.8 L 381.9,128.1 L 389.1,88.1 L 463.1,88.1 L 467.9,212.4 L 429.7,234.5 L 405.8,284.9 L 360.5,295.4 L 362.8,357.3 L 367.6,410.2 L 336.6,458.2 L 381.9,489.4 L 436.8,483.2 L 467.9,526.1 L 503.7,573.7 L 463.1,631.4 L 453.5,665.1 L 420.1,692.7 L 413.0,698.2 L 343.7,703.7 L 298.4,687.3 L 331.8,656.8 L 334.2,602.8 L 286.5,550.1 L 238.7,561.9 L 188.6,622.9 L 140.8,570.8 L 121.7,535.1 L 88.3,507.9 L 85.9,416.7 L 150.4,393.9 L 143.2,295.4 Z" class="three-seas-bg"/>
+
+        <!-- Seas -->
+        <path d="M -11.9,305.9 L 9.5,295.4 L 2.4,256.3 L -7.2,204.9 L 0.0,174.7 L 47.7,153.5 L 40.6,189.9 L 50.1,216.1 L 38.2,252.7 L 33.4,277.8 L 59.7,277.8 L 83.5,249.1 L 97.9,219.8 L 85.9,167.0 L 69.2,124.2 L 52.5,69.7 L 19.1,112.2 L -11.9,136.0 L -11.9,305.9 Z" class="water"/>
+        <path d="M 35.8,277.8 L 64.5,288.4 L 88.3,284.9 L 121.7,288.4 L 143.2,293.7 L 183.8,281.3 L 219.6,263.5 L 242.3,279.5 L 269.7,270.6 L 276.9,256.3 L 300.8,230.8 L 298.4,197.4 L 319.9,159.3 L 336.6,153.5 L 355.7,178.5 L 372.4,182.3 L 379.5,151.6 L 381.9,128.1 L 358.1,116.2 L 358.1,100.2 L 389.1,86.1 L 432.1,82.0 L 467.9,79.9 L 494.1,65.6 L 518.0,65.6 L 506.1,53.1 L 482.2,38.5 L 436.8,44.8 L 393.9,57.3 L 343.7,65.6 L 324.6,44.8 L 305.5,8.6 L 307.9,-21.8 L 212.5,-21.8 L 222.0,30.0 L 248.3,59.4 L 229.2,92.1 L 205.3,120.2 L 193.4,159.3 L 188.6,201.2 L 169.5,216.1 L 136.1,241.8 L 105.0,241.8 L 95.5,219.8 L 71.6,249.1 L 35.8,277.8 Z" class="water"/>
+        <path d="M 230.4,184.2 L 241.1,174.7 L 251.8,147.7 L 242.3,149.7 L 231.5,167.0 Z" class="island"/>
+        <path d="M 321.1,136.0 L 343.7,130.1 L 348.5,122.2 L 334.2,120.2 L 319.9,128.1 Z" class="island"/>
+        <path d="M 62.1,238.2 L 83.5,249.1 L 96.7,230.8 L 90.7,216.1 L 69.2,223.5 Z" class="island"/>
+        <path d="M 463.1,631.4 L 481.0,604.3 L 504.9,572.3 L 529.9,535.1 L 570.5,532.1 L 596.8,545.6 L 575.3,566.4 L 596.8,592.7 L 618.3,595.6 L 644.5,579.6 L 666.0,572.3 L 635.0,563.4 L 632.6,541.1 L 675.5,526.1 L 723.3,514.0 L 735.2,520.0 L 709.0,544.1 L 692.3,567.8 L 675.5,573.7 L 699.4,588.3 L 744.8,620.0 L 763.9,639.9 L 763.9,690.0 L 692.3,687.3 L 637.4,665.1 L 584.8,670.7 L 537.1,687.3 L 491.7,687.3 L 465.5,667.9 L 453.5,651.2 L 463.1,631.4 Z" class="water"/>
+        <path d="M 343.7,703.7 L 336.6,719.9 L 346.1,741.4 L 360.5,767.9 L 441.6,767.9 L 432.1,741.4 L 420.1,719.9 L 434.5,709.1 L 460.7,709.1 L 494.1,698.2 L 491.7,687.3 L 484.6,692.7 L 451.2,694.1 L 424.9,703.7 L 414.2,696.9 L 381.9,695.5 L 362.8,711.8 L 343.7,703.7 Z" class="water"/>
+        <path d="M 90.7,566.4 L 124.1,560.5 L 119.4,584.0 L 140.8,570.8 L 164.7,605.7 L 188.6,622.9 L 229.2,647.0 L 262.6,681.8 L 257.8,709.1 L 276.9,730.7 L 296.0,767.9 L 167.1,767.9 L 188.6,706.4 L 236.3,717.2 L 202.9,690.0 L 179.0,667.9 L 136.1,651.2 L 119.4,620.0 L 90.7,594.1 L 90.7,566.4 Z" class="water"/>
+
+        <!-- Belarus Highlight -->
+        <path d="M 359.3,293.7 L 379.5,293.7 L 405.8,283.1 L 429.7,252.7 L 432.1,230.8 L 469.1,213.5 L 508.5,223.5 L 534.7,230.8 L 537.1,259.9 L 556.2,284.9 L 579.3,312.9 L 549.0,333.5 L 555.0,357.3 L 527.5,380.7 L 498.9,382.3 L 458.3,380.7 L 417.7,365.7 L 377.2,364.0 L 360.5,377.3 L 362.8,357.3 L 350.4,348.8 L 366.4,333.5 L 367.6,312.9 L 359.3,293.7 Z" class="belarus-shape"/>
+
+        <!-- Major Rivers -->
+        <g id="rivers-layer">
+          <path d="M 596.8,238.2 C 590.8,242.4 573.3,257.5 561.0,263.5 C 548.7,269.5 529.6,268.9 522.8,274.2 C 516.0,279.5 521.2,285.5 520.4,295.4 C 519.6,305.3 516.8,319.3 518.0,333.5 C 519.2,347.7 526.3,367.6 527.5,380.7 C 528.7,393.8 519.2,401.0 525.2,411.8 C 531.2,422.6 545.5,435.0 563.4,445.6 C 581.3,456.2 620.7,467.2 632.6,475.5 C 644.5,483.8 644.5,486.2 635.0,495.6 C 625.5,505.0 585.2,526.0 575.3,532.1" class="river" data-river="dnieper"/>
+<path d="M 572.9,189.9 C 566.9,196.7 546.2,220.9 537.1,230.8 C 528.0,240.7 526.8,247.9 518.0,249.1 C 509.2,250.3 499.3,242.5 484.6,238.2 C 469.9,233.9 448.4,232.8 429.7,223.5 C 411.0,214.2 381.9,189.2 372.4,182.3" class="river" data-river="dvina"/>
+<path d="M 362.8,357.3 C 366.4,357.3 374.8,357.3 384.3,357.3 C 393.9,357.3 407.4,357.3 420.1,357.3 C 432.8,357.3 448.0,357.0 460.7,357.3 C 473.4,357.6 486.9,355.7 496.5,359.0 C 506.1,362.3 513.2,372.6 518.0,377.3 C 522.8,382.0 524.0,385.6 525.2,387.3" class="river" data-river="pripyat"/>
+<path d="M 250.6,436.0 C 254.6,434.1 263.8,430.2 274.5,424.8 C 285.2,419.4 311.1,415.7 315.1,403.7 C 319.1,391.7 309.1,365.2 298.4,352.9 C 287.6,340.6 259.9,342.3 250.6,330.1 C 241.2,317.9 243.7,287.9 242.3,279.5" class="river" data-river="vistula"/>
+<path d="M 119.4,473.9 C 130.9,475.4 174.3,481.1 188.6,483.2 C 202.9,485.3 194.8,482.7 205.3,486.3 C 215.8,489.9 244.2,492.7 251.8,504.8 C 259.4,516.9 244.8,545.6 250.6,559.0 C 256.4,572.4 271.8,577.6 286.5,585.4 C 301.2,593.2 317.1,601.4 339.0,605.7 C 360.9,610.0 396.6,616.7 417.7,611.4 C 438.8,606.1 451.2,580.5 465.5,573.7 C 479.8,566.9 497.3,571.3 503.7,570.8" class="river" data-river="danube"/>
+        </g>
+
+        <!-- Country & Sea Labels -->
+        <g id="labels-layer">
+          <text x="262.6" y="159.3" text-anchor="middle" class="sea-label"><tspan x="262.6" dy="0">БАЛТИЙСКОЕ</tspan><tspan x="262.6" dy="13">МОРЕ</tspan></text>
+<text x="572.9" y="628.6" text-anchor="middle" class="sea-label"><tspan x="572.9" dy="0">ЧЁРНОЕ</tspan><tspan x="572.9" dy="13">МОРЕ</tspan></text>
+<text x="179.0" y="648.4" text-anchor="middle" class="sea-label"><tspan x="179.0" dy="0">АДРИАТИЧЕСКОЕ</tspan><tspan x="179.0" dy="13">МОРЕ</tspan></text>
+<text x="386.7" y="733.4" text-anchor="middle" class="sea-label"><tspan x="386.7" dy="0">ЭГЕЙСКОЕ</tspan><tspan x="386.7" dy="13">МОРЕ</tspan></text>
+          <text x="460.7" y="323.2" text-anchor="middle" class="country-label by-country">БЕЛАРУСЬ</text>
+<text x="257.8" y="360.6" text-anchor="middle" class="country-label">Польша</text>
+<text x="556.2" y="458.2" text-anchor="middle" class="country-label">Украина</text>
+<text x="627.8" y="227.2" text-anchor="middle" class="country-label">Россия</text>
+<text x="401.0" y="553.1" text-anchor="middle" class="country-label">Румыния</text>
+<text x="405.8" y="645.5" text-anchor="middle" class="country-label">Болгария</text>
+<text x="381.9" y="21.5" text-anchor="middle" class="country-label">Финляндия</text>
+<text x="159.9" y="120.2" text-anchor="middle" class="country-label">Швеция</text>
+        </g>
+
+        <!-- Transport Corridors -->
+        <g id="routes-layer">
+          <g class="route-group" id="route-ancient" data-route="ancient">
+  <path d="M 238.7,100.2 C 250.6,108.8 288.0,137.9 310.3,151.6 C 332.6,165.3 352.5,170.3 372.4,182.3 C 392.3,194.3 411.1,214.1 429.7,223.5 C 448.3,232.9 469.4,234.2 484.1,238.5 C 498.8,242.8 511.5,243.5 518.0,249.4 C 524.5,255.3 522.8,266.3 523.3,273.9 C 523.8,281.5 520.6,281.2 521.1,295.1 C 521.6,309.0 525.6,337.9 526.4,357.3 C 527.1,376.8 517.5,396.0 525.6,411.8 C 533.8,427.6 557.5,441.0 575.3,451.9 C 593.1,462.8 632.6,463.6 632.6,477.0 C 632.6,490.4 590.4,512.6 575.3,532.1 C 560.2,551.6 553.8,573.3 541.9,594.1 C 530.0,614.9 512.5,640.4 503.7,656.8 C 494.9,673.2 491.4,686.5 488.9,692.5" class="route-glow" stroke="#d97706"/>
+  <path d="M 238.7,100.2 C 250.6,108.8 288.0,137.9 310.3,151.6 C 332.6,165.3 352.5,170.3 372.4,182.3 C 392.3,194.3 411.1,214.1 429.7,223.5 C 448.3,232.9 469.4,234.2 484.1,238.5 C 498.8,242.8 511.5,243.5 518.0,249.4 C 524.5,255.3 522.8,266.3 523.3,273.9 C 523.8,281.5 520.6,281.2 521.1,295.1 C 521.6,309.0 525.6,337.9 526.4,357.3 C 527.1,376.8 517.5,396.0 525.6,411.8 C 533.8,427.6 557.5,441.0 575.3,451.9 C 593.1,462.8 632.6,463.6 632.6,477.0 C 632.6,490.4 590.4,512.6 575.3,532.1 C 560.2,551.6 553.8,573.3 541.9,594.1 C 530.0,614.9 512.5,640.4 503.7,656.8 C 494.9,673.2 491.4,686.5 488.9,692.5" class="route-line" stroke="#d97706" stroke-dasharray="9 6"/>
+  <path d="M 381.9,71.7 C 403.0,70.3 481.4,54.8 508.5,63.5 C 535.6,72.2 538.7,101.2 544.3,124.2 C 549.9,147.2 545.4,176.2 541.9,201.2 C 538.4,226.1 526.4,261.8 523.3,273.9" class="route-glow" stroke="#d97706"/>
+  <path d="M 381.9,71.7 C 403.0,70.3 481.4,54.8 508.5,63.5 C 535.6,72.2 538.7,101.2 544.3,124.2 C 549.9,147.2 545.4,176.2 541.9,201.2 C 538.4,226.1 526.4,261.8 523.3,273.9" class="route-line" stroke="#d97706" stroke-dasharray="9 6"/>
+</g>
+<g class="route-group" id="route-e40" data-route="e40">
+  <path d="M 242.3,279.5 C 243.3,287.4 238.9,314.5 248.3,326.7 C 257.7,338.9 283.9,349.2 298.6,352.9 C 313.3,356.6 325.9,348.1 336.6,348.8 C 347.3,349.5 348.7,356.0 362.6,357.3 C 376.5,358.6 397.9,356.3 420.1,356.6 C 442.3,356.9 478.3,354.4 495.8,359.0 C 513.3,363.6 520.2,375.2 525.2,384.0 C 530.2,392.8 517.7,401.0 525.6,411.8 C 533.5,422.6 555.5,437.8 572.9,448.7 C 590.3,459.6 629.7,463.3 630.2,477.0 C 630.7,490.7 584.9,521.9 575.8,530.9" class="route-glow" stroke="#0284c7"/>
+  <path d="M 242.3,279.5 C 243.3,287.4 238.9,314.5 248.3,326.7 C 257.7,338.9 283.9,349.2 298.6,352.9 C 313.3,356.6 325.9,348.1 336.6,348.8 C 347.3,349.5 348.7,356.0 362.6,357.3 C 376.5,358.6 397.9,356.3 420.1,356.6 C 442.3,356.9 478.3,354.4 495.8,359.0 C 513.3,363.6 520.2,375.2 525.2,384.0 C 530.2,392.8 517.7,401.0 525.6,411.8 C 533.5,422.6 555.5,437.8 572.9,448.7 C 590.3,459.6 629.7,463.3 630.2,477.0 C 630.7,490.7 584.9,521.9 575.8,530.9" class="route-line" stroke="#0284c7" />
+</g>
+<g class="route-group" id="route-corridor9" data-route="corridor9">
+  <path d="M 392.4,56.4 C 413.8,58.1 499.7,34.2 520.6,66.4 C 541.5,98.6 517.9,211.3 518.0,249.4 C 518.1,287.5 518.0,279.0 521.1,295.1 C 524.2,311.2 535.9,326.7 536.6,346.1 C 537.4,365.6 534.0,382.9 525.6,411.8 C 517.2,440.7 503.6,489.0 486.0,519.7 C 468.4,550.4 433.1,574.8 420.1,596.2 C 407.1,617.7 409.1,631.6 408.2,648.4 C 407.3,665.2 413.5,688.8 414.6,696.9" class="route-glow" stroke="#dc2626"/>
+  <path d="M 392.4,56.4 C 413.8,58.1 499.7,34.2 520.6,66.4 C 541.5,98.6 517.9,211.3 518.0,249.4 C 518.1,287.5 518.0,279.0 521.1,295.1 C 524.2,311.2 535.9,326.7 536.6,346.1 C 537.4,365.6 534.0,382.9 525.6,411.8 C 517.2,440.7 503.6,489.0 486.0,519.7 C 468.4,550.4 433.1,574.8 420.1,596.2 C 407.1,617.7 409.1,631.6 408.2,648.4 C 407.3,665.2 413.5,688.8 414.6,696.9" class="route-line" stroke="#dc2626" />
+  <path d="M 536.6,346.1 C 523.0,337.7 477.7,308.5 455.0,295.4 C 432.3,282.3 426.2,278.2 400.6,267.4 C 375.1,256.6 318.2,236.7 301.7,230.5" class="route-glow" stroke="#dc2626"/>
+  <path d="M 536.6,346.1 C 523.0,337.7 477.7,308.5 455.0,295.4 C 432.3,282.3 426.2,278.2 400.6,267.4 C 375.1,256.6 318.2,236.7 301.7,230.5" class="route-line" stroke="#dc2626" />
+</g>
+<g class="route-group" id="route-viking" data-route="viking">
+  <path d="M 301.7,230.5 C 312.7,235.4 351.1,253.7 367.6,259.9 C 384.1,266.0 386.0,261.5 400.6,267.4 C 415.2,273.3 438.2,286.1 455.0,295.4 C 471.8,304.7 487.7,314.8 501.3,323.2 C 514.9,331.6 532.6,331.3 536.6,346.1 C 540.6,360.9 526.6,380.2 525.6,411.8 C 524.6,443.4 529.6,515.1 530.4,535.7" class="route-glow" stroke="#059669"/>
+  <path d="M 301.7,230.5 C 312.7,235.4 351.1,253.7 367.6,259.9 C 384.1,266.0 386.0,261.5 400.6,267.4 C 415.2,273.3 438.2,286.1 455.0,295.4 C 471.8,304.7 487.7,314.8 501.3,323.2 C 514.9,331.6 532.6,331.3 536.6,346.1 C 540.6,360.9 526.6,380.2 525.6,411.8 C 524.6,443.4 529.6,515.1 530.4,535.7" class="route-line" stroke="#059669" stroke-dasharray="5 5"/>
+</g>
+<g class="route-group" id="route-viacarpatia" data-route="viacarpatia">
+  <path d="M 301.7,230.5 C 312.7,235.4 359.6,244.6 367.6,259.9 C 375.6,275.2 355.2,301.2 349.9,322.2 C 344.6,343.1 343.4,361.5 335.9,385.6 C 328.3,409.7 308.5,447.1 304.6,467.0 C 300.7,486.9 310.1,491.4 312.7,504.8 C 315.2,518.1 311.1,531.2 319.9,547.1 C 328.6,563.0 348.5,591.7 365.2,599.9 C 381.9,608.1 422.0,588.6 420.1,596.2 C 418.2,603.8 366.4,627.8 353.8,645.5 C 341.2,663.2 346.2,693.1 344.7,702.6" class="route-glow" stroke="#7c3aed"/>
+  <path d="M 301.7,230.5 C 312.7,235.4 359.6,244.6 367.6,259.9 C 375.6,275.2 355.2,301.2 349.9,322.2 C 344.6,343.1 343.4,361.5 335.9,385.6 C 328.3,409.7 308.5,447.1 304.6,467.0 C 300.7,486.9 310.1,491.4 312.7,504.8 C 315.2,518.1 311.1,531.2 319.9,547.1 C 328.6,563.0 348.5,591.7 365.2,599.9 C 381.9,608.1 422.0,588.6 420.1,596.2 C 418.2,603.8 366.4,627.8 353.8,645.5 C 341.2,663.2 346.2,693.1 344.7,702.6" class="route-line" stroke="#7c3aed" />
+  <path d="M 420.1,596.2 L 481.0,604.3" class="route-glow" stroke="#7c3aed"/>
+  <path d="M 420.1,596.2 L 481.0,604.3" class="route-line" stroke="#7c3aed" />
+</g>
+        </g>
+
+        <!-- Cities -->
+        <g id="cities-layer">
+          <g class="city-item"><circle cx="392.4" cy="56.4" r="2.3" class="city-dot"/><text x="400.4" y="60.4" class="city-label">Хельсинки</text></g>
+<g class="city-item"><circle cx="520.6" cy="66.4" r="2.3" class="city-dot"/><text x="528.6" y="70.4" class="city-label">Санкт-Петербург</text></g>
+<g class="city-item"><circle cx="228.4" cy="90.9" r="2.3" class="city-dot"/><text x="166.4" y="94.9" class="city-label">Стокгольм</text></g>
+<g class="city-item"><circle cx="372.6" cy="184.2" r="2.3" class="city-dot"/><text x="380.6" y="188.2" class="city-label">Рига</text></g>
+<g class="city-item"><circle cx="301.7" cy="230.5" r="2.3" class="city-dot"/><text x="243.7" y="233.5" class="city-label">Клайпеда</text></g>
+<g class="city-item"><circle cx="242.3" cy="279.5" r="2.3" class="city-dot"/><text x="190.3" y="283.5" class="city-label">Гданьск</text></g>
+<g class="city-item"><circle cx="400.6" cy="267.4" r="2.3" class="city-dot"/><text x="352.6" y="261.4" class="city-label">Вильнюс</text></g>
+<g class="city-item"><circle cx="484.1" cy="238.5" r="2.8" class="city-dot by-dot"/><text x="442.1" y="233.5" class="city-label by-city">Полоцк</text></g>
+<g class="city-item"><circle cx="518.0" cy="249.4" r="2.8" class="city-dot by-dot"/><text x="526.0" y="252.4" class="city-label by-city">Витебск</text></g>
+<g class="city-item"><circle cx="455.0" cy="295.4" r="3.5" class="city-dot by-dot"/><text x="464.0" y="299.4" class="city-label by-city">МИНСК</text></g>
+<g class="city-item"><circle cx="362.6" cy="357.3" r="2.8" class="city-dot by-dot"/><text x="326.6" y="361.3" class="city-label by-city">Брест</text></g>
+<g class="city-item"><circle cx="536.6" cy="346.1" r="2.8" class="city-dot by-dot"/><text x="544.6" y="350.1" class="city-label by-city">Гомель</text></g>
+<g class="city-item"><circle cx="298.6" cy="352.9" r="2.3" class="city-dot"/><text x="246.60000000000002" y="356.9" class="city-label">Варшава</text></g>
+<g class="city-item"><circle cx="525.6" cy="411.8" r="2.3" class="city-dot"/><text x="533.6" y="415.8" class="city-label">Киев</text></g>
+<g class="city-item"><circle cx="530.4" cy="535.7" r="2.3" class="city-dot"/><text x="484.4" y="540.7" class="city-label">Одесса</text></g>
+<g class="city-item"><circle cx="575.8" cy="530.9" r="2.3" class="city-dot"/><text x="583.8" y="534.9" class="city-label">Херсон</text></g>
+<g class="city-item"><circle cx="420.1" cy="596.2" r="2.3" class="city-dot"/><text x="364.1" y="600.2" class="city-label">Бухарест</text></g>
+<g class="city-item"><circle cx="488.9" cy="692.5" r="2.3" class="city-dot"/><text x="496.9" y="696.5" class="city-label">Стамбул (Константинополь)</text></g>
+<g class="city-item"><circle cx="344.7" cy="702.6" r="2.3" class="city-dot"/><text x="289.7" y="706.6" class="city-label">Салоники</text></g>
+        </g>
+
+        <!-- Interactive Markers -->
+        <g id="markers-layer">
+          
+    <g class="map-marker" data-id="baltic" transform="translate(272.1, 252.7)" tabindex="0" role="button" aria-label="Балтийские ворота Европы">
+      <circle r="18" fill="#0284c7" class="marker-pulse"/>
+      <circle r="13" fill="#0284c7" stroke="#ffffff" stroke-width="2.5" class="marker-core"/>
+      <text y="4.5" text-anchor="middle" class="marker-num">1</text>
+      <title>1. Балтийские ворота Европы</title>
+    </g>
+
+    <g class="map-marker" data-id="polotsk" transform="translate(496.5, 243.6)" tabindex="0" role="button" aria-label="Полоцк и Витебск: истоки маршрута">
+      <circle r="18" fill="#d97706" class="marker-pulse"/>
+      <circle r="13" fill="#d97706" stroke="#ffffff" stroke-width="2.5" class="marker-core"/>
+      <text y="4.5" text-anchor="middle" class="marker-num">2</text>
+      <title>2. Полоцк и Витебск: истоки маршрута</title>
+    </g>
+
+    <g class="map-marker" data-id="minsk" transform="translate(455.0, 295.4)" tabindex="0" role="button" aria-label="Минск: транспортный и логистический хаб">
+      <circle r="18" fill="#059669" class="marker-pulse"/>
+      <circle r="13" fill="#059669" stroke="#ffffff" stroke-width="2.5" class="marker-core"/>
+      <text y="4.5" text-anchor="middle" class="marker-num">3</text>
+      <title>3. Минск: транспортный и логистический хаб</title>
+    </g>
+
+    <g class="map-marker" data-id="polesie" transform="translate(420.1, 356.6)" tabindex="0" role="button" aria-label="Полесье и водный путь E40">
+      <circle r="18" fill="#0284c7" class="marker-pulse"/>
+      <circle r="13" fill="#0284c7" stroke="#ffffff" stroke-width="2.5" class="marker-core"/>
+      <text y="4.5" text-anchor="middle" class="marker-num">4</text>
+      <title>4. Полесье и водный путь E40</title>
+    </g>
+
+    <g class="map-marker" data-id="gomel" transform="translate(536.6, 346.1)" tabindex="0" role="button" aria-label="Восточный транзит: Гомель и коридор № IX">
+      <circle r="18" fill="#dc2626" class="marker-pulse"/>
+      <circle r="13" fill="#dc2626" stroke="#ffffff" stroke-width="2.5" class="marker-core"/>
+      <text y="4.5" text-anchor="middle" class="marker-num">5</text>
+      <title>5. Восточный транзит: Гомель и коридор № IX</title>
+    </g>
+
+    <g class="map-marker" data-id="threeseas" transform="translate(331.8, 407.0)" tabindex="0" role="button" aria-label="«Триморье» и магистраль Via Carpatia">
+      <circle r="18" fill="#7c3aed" class="marker-pulse"/>
+      <circle r="13" fill="#7c3aed" stroke="#ffffff" stroke-width="2.5" class="marker-core"/>
+      <text y="4.5" text-anchor="middle" class="marker-num">6</text>
+      <title>6. «Триморье» и магистраль Via Carpatia</title>
+    </g>
+
+    <g class="map-marker" data-id="south" transform="translate(494.1, 591.2)" tabindex="0" role="button" aria-label="Южные ворота: Чёрное и Эгейское моря">
+      <circle r="18" fill="#be123c" class="marker-pulse"/>
+      <circle r="13" fill="#be123c" stroke="#ffffff" stroke-width="2.5" class="marker-core"/>
+      <text y="4.5" text-anchor="middle" class="marker-num">7</text>
+      <title>7. Южные ворота: Чёрное и Эгейское моря</title>
+    </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="map-hint">
+      <span>💡 Нажимайте на пронумерованные метки <strong>1–7</strong> на карте, чтобы изучить каждый узел маршрута.</span>
+      <span style="font-weight:700; color:#15803d;">■ Беларусь — в центре оси «Север — Юг»</span>
+    </div>
+  </section>
+
+  <!-- RIGHT: INTERACTIVE INSPECTOR PANEL -->
+  <aside class="info-panel">
+
+    <!-- TAB 1: MARKER EXPLORER -->
+    <div class="panel-view active" id="view-explorer">
+      <div class="point-stepper" id="pointStepper"></div>
+      <div id="markerContent"></div>
+      <div class="nav-buttons">
+        <button class="btn-nav" id="prevMarkerBtn">← Предыдущая точка</button>
+        <button class="btn-nav primary" id="nextMarkerBtn">Следующая точка →</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: PROJECTS & UNIONS -->
+    <div class="panel-view" id="view-projects">
+      <h2 class="section-heading">Современные коридоры и союзы</h2>
+      <p class="section-sub">Нажмите на любую карточку, чтобы подсветить этот маршрут на карте.</p>
+
+      <div class="project-card" data-focus-route="e40">
+        <div class="project-card-head">
+          <h3><span class="swatch" style="width:10px;height:10px;border-radius:50%;background:#0284c7;display:inline-block;"></span>Водный путь E40</h3>
+          <span class="project-type">Речной коридор</span>
+        </div>
+        <p><strong>Маршрут:</strong> Гданьск (Висла) → Западный Буг → Днепровско-Бугский канал → Припять → Днепр → Херсон.</p>
+        <p><strong>Роль Беларуси:</strong> прямой аналог пути «из варяг в греки», проходящий через Брестскую и Гомельскую области.</p>
+        <div class="project-status">Статус: проект на стадии технико-экономических и экологических дискуссий</div>
+      </div>
+
+      <div class="project-card" data-focus-route="corridor9">
+        <div class="project-card-head">
+          <h3><span class="swatch" style="width:10px;height:10px;border-radius:50%;background:#dc2626;display:inline-block;"></span>Панъевропейский коридор № IX</h3>
+          <span class="project-type">Авто + Ж/Д</span>
+        </div>
+        <p><strong>Маршрут:</strong> Хельсинки → Санкт-Петербург → Витебск → Гомель → Киев → Бухарест → Александруполис (с веткой через Минск на Клайпеду).</p>
+        <p><strong>Роль Беларуси:</strong> одна из главных сухопутных транзитных артерий страны (трасса М8/Е95 и железная дорога).</p>
+        <div class="project-status">Статус: действующая инфраструктура, сквозной транзит зависит от геополитики</div>
+      </div>
+
+      <div class="project-card" data-focus-route="viking">
+        <div class="project-card-head">
+          <h3><span class="swatch" style="width:10px;height:10px;border-radius:50%;background:#059669;display:inline-block;"></span>Поезд «Викинг»</h3>
+          <span class="project-type">Интермодальный</span>
+        </div>
+        <p><strong>Маршрут:</strong> порты Балтики (Клайпеда) → Вильнюс → Минск → Гомель → Киев → порты Чёрного моря (Одесса, Черноморск).</p>
+        <p><strong>Роль Беларуси:</strong> ключевое центральное звено, доказавшее высокую скорость ж/д перевозок «Север — Юг» (~52–54 часа).</p>
+        <div class="project-status">Статус: запущен в 2003 г.; приостановлен из-за региональных ограничений</div>
+      </div>
+
+      <div class="project-card" data-focus-route="viacarpatia">
+        <div class="project-card-head">
+          <h3><span class="swatch" style="width:10px;height:10px;border-radius:50%;background:#7c3aed;display:inline-block;"></span>«Триморье» и Via Carpatia</h3>
+          <span class="project-type">Союз ЕС + трасса</span>
+        </div>
+        <p><strong>Суть:</strong> политико-инфраструктурный форум 13 стран ЕС между Балтийским, Чёрным и Адриатическим морями + скоростная автомагистраль от Клайпеды до Салоник и ж/д Rail Baltica.</p>
+        <p><strong>Роль Беларуси:</strong> проходит западнее белорусской границы и создаёт конкуренцию за европейские грузопотоки.</p>
+        <div class="project-status">Статус: активно реализуется и финансируется странами ЕС</div>
+      </div>
+
+      <div class="project-card" data-focus-route="ancient">
+        <div class="project-card-head">
+          <h3><span class="swatch" style="width:10px;height:10px;border-radius:50%;background:#d97706;display:inline-block;"></span>Балтийско-Черноморский союз (идея)</h3>
+          <span class="project-type">Геополитическая концепция</span>
+        </div>
+        <p><strong>Суть:</strong> проект тесной экономической и политической интеграции государств между Балтикой и Чёрным морем (включая Беларусь и Украину), обсуждавшийся в 1990-е гг.</p>
+        <p><strong>Результат:</strong> не был оформлен в союз из-за разных внешнеполитических векторов стран региона (ЕС, ЕАЭС).</p>
+        <div class="project-status">Статус: осталась теоретической концепцией</div>
+      </div>
+    </div>
+
+    <!-- TAB 3: PROS & CONS -->
+    <div class="panel-view" id="view-proscons">
+      <h2 class="section-heading">Достоинства и недостатки проектов</h2>
+      <p class="section-sub">Отфильтруйте аргументы по сфере влияния:</p>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" data-cat="all">Все сферы</button>
+        <button class="filter-btn" data-cat="econ">Экономика</button>
+        <button class="filter-btn" data-cat="geo">Геополитика</button>
+        <button class="filter-btn" data-cat="eco">Экология</button>
+        <button class="filter-btn" data-cat="tech">Инфраструктура</button>
+      </div>
+
+      <div class="pc-grid">
+        <div class="pc-block pro">
+          <h3>✅ Достоинства и возможности</h3>
+          <div class="pc-item" data-cat="econ">
+            <strong>Экономия времени и средств</strong>
+            Прямой транзит «Север — Юг» сокращает путь между морями на тысячи километров по сравнению с морским огибанием Европы, принося транзитным странам валютные доходы.
+          </div>
+          <div class="pc-item" data-cat="econ">
+            <strong>Развитие регионов и рабочих мест</strong>
+            Строительство портов, логистических центров и трасс оживляет приграничные области (Брестскую, Гомельскую, Витебскую) и стимулирует туризм.
+          </div>
+          <div class="pc-item" data-cat="geo">
+            <strong>Диверсификация торговли и энергетики</strong>
+            Выход сразу к нескольким морям снижает зависимость от одного рынка сбыта или одного поставщика энергоресурсов.
+          </div>
+          <div class="pc-item" data-cat="eco">
+            <strong>Низкий углеродный след ж/д и барж</strong>
+            Один контейнерный поезд или речная баржа заменяет десятки грузовых фур, разгружая автодороги и снижая удельные выбросы CO₂.
+          </div>
+          <div class="pc-item" data-cat="tech">
+            <strong>Модернизация транспортной сети</strong>
+            Международные коридоры стимулируют обновление шлюзов, электрификацию железных дорог и внедрение цифровой таможни.
+          </div>
+        </div>
+
+        <div class="pc-block con">
+          <h3>⚠️ Недостатки и риски</h3>
+          <div class="pc-item" data-cat="econ">
+            <strong>Колоссальная стоимость и долгая окупаемость</strong>
+            Например, полная модернизация водного пути E40 оценивается в десятки миллиардов евро — найти инвесторов крайне сложно.
+          </div>
+          <div class="pc-item" data-cat="geo">
+            <strong>Уязвимость к политическим барьерам</strong>
+            Санкции, закрытие границ и региональные конфликты способны мгновенно остановить работу сквозного коридора (как произошло с поездом «Викинг»).
+          </div>
+          <div class="pc-item" data-cat="geo">
+            <strong>Конкуренция обходных маршрутов</strong>
+            Проекты ЕС («Триморье», Via Carpatia) ориентированы на участников Евросоюза и перенаправляют грузопотоки в обход Беларуси.
+          </div>
+          <div class="pc-item" data-cat="eco">
+            <strong>Экологическая угроза для Полесья (E40)</strong>
+            Дноуглубление и плотины на Припяти угрожают уникальным болотам Полесья и несут риск подъёма радиоактивных донных отложений у чернобыльской зоны.
+          </div>
+          <div class="pc-item" data-cat="tech">
+            <strong>Природные и технические ограничения</strong>
+            Реки замерзают зимой и мелеют засушливым летом, а на границах с ЕС требуется перегрузка из-за разной ширины ж/д колеи (1520 мм против 1435 мм).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 4: CONCLUSION & QUIZ -->
+    <div class="panel-view" id="view-quiz">
+      <div class="conclusion-box">
+        <h3>📌 Главный вывод мини-проекта</h3>
+        <p>В XXI веке древний путь «из варяг в греки» возродился не в виде одной речной дороги, а как сеть конкурирующих проектов — от водного маршрута <strong>E40</strong> и наземного <strong>коридора № IX</strong> до союза <strong>«Триморье»</strong>. Для Беларуси положение на оси «Север — Юг» остаётся серьёзным географическим преимуществом, но его полная реализация требует преодоления геополитических барьеров, больших инвестиций и бережного отношения к экосистеме Полесья.</p>
+      </div>
+
+      <h2 class="section-heading">Интерактивная проверка знаний</h2>
+      <p class="section-sub">Мини-викторина из 4 вопросов для выступления в классе:</p>
+
+      <div class="quiz-card" id="quizContainer"></div>
+    </div>
+
+  </aside>
+</main>
+
+<footer>
+  Мини-проект по географии / обществоведению • Тема: «Из варяг в греки в XXI веке» • Работает полностью автономно в браузере
+</footer>
+
+<script>
+  const markersData = [{"id": "baltic", "num": 1, "title": "Балтийские ворота Европы", "subtitle": "Гданьск • Клайпеда • Хельсинки", "tag": "Северный узел", "color": "#0284c7", "lon": 19.9, "lat": 55.1, "routes": ["ancient", "e40", "corridor9", "viking", "viacarpatia"], "summary": "Исходная точка всех северных торговых осей: в древности отсюда выходили скандинавские ладьи, а в XXI веке крупнейшие глубоководные порты Балтики принимают контейнерные грузы со всего мира.", "facts": ["<strong>Гданьск (Польша)</strong> — северная отправная точка водного пути E40 и крупный контейнерный хаб Балтики.", "<strong>Клайпеда (Литва)</strong> — незамерзающий порт, исторически связанный с Беларусью поездом «Викинг» и веткой коридора IXB.", "<strong>Хельсинки (Финляндия)</strong> — начало Панъевропейского коридора № IX, связывающего Скандинавию с Чёрным и Эгейским морями."], "belarus_role": "Для Беларуси, не имеющей прямого выхода к морю, доступ к портам Балтики всегда был стратегически важен для экспорта калийных удобрений, нефтепродуктов и продукции машиностроения.", "metric_label": "Расстояние до Минска", "metric_value": "~450–650 км"}, {"id": "polotsk", "num": 2, "title": "Полоцк и Витебск: истоки маршрута", "subtitle": "Исторический путь IX–XII вв.", "tag": "Исторический фундамент", "color": "#d97706", "lon": 29.3, "lat": 55.35, "routes": ["ancient", "corridor9"], "summary": "Через Западную Двину, систему волоков и Днепр проходила одна из главных ветвей древнего пути «из варяг в греки», превратившая белорусские земли в важный центр международной торговли.", "facts": ["<strong>Речная магистраль:</strong> купцы шли по Западной Двине через Полоцк и Витебск, затем перетаскивали суда волоком к Орше и спускались по Днепру к Чёрному морю.", "<strong>Расцвет городов:</strong> транзит обеспечивал Полоцкому княжеству контроль над торговлей, приток серебра, ремёсел и культурных связей с Византией и Скандинавией.", "<strong>Преемственность в XXI веке:</strong> сегодня почти по той же восточной оси через Витебск и Оршу проходит трасса М8/Е95 и железная дорога коридора № IX."], "belarus_role": "Исторический опыт показал: выгодное географическое положение приносит процветание тогда, когда государство контролирует безопасность маршрутов и развивает инфраструктуру.", "metric_label": "Период расцвета", "metric_value": "IX–XII века"}, {"id": "minsk", "num": 3, "title": "Минск: транспортный и логистический хаб", "subtitle": "Коридор № IXB • Поезд «Викинг»", "tag": "Мультимодальный центр", "color": "#059669", "lon": 27.56, "lat": 53.9, "routes": ["corridor9", "viking"], "summary": "Столица Беларуси находится на пересечении двух главных осей Евразии — «Запад — Восток» (коридор № II) и «Север — Юг» (ответвление коридора № IX и маршрут «Викинг»).", "facts": ["<strong>Поезд «Викинг» (с 2003 г.):</strong> совместный проект железных дорог Литвы, Беларуси и Украины, связавший Клайпеду с Одессой и Черноморском. Позднее к нему подключались Болгария, Молдова, Румыния и Грузия.", "<strong>Скорость доставки:</strong> контейнерный поезд преодолевал ~1734 км между морями примерно за двое суток, экономя время на упрощённом таможенном оформлении.", "<strong>Современный вызов:</strong> из-за геополитических ограничений сквозной транзит на Балтику и Чёрное море приостановлен, что стимулирует переориентацию логистики на российские порты и международный коридор «Север — Юг» к Каспию."], "belarus_role": "Минский узел доказывает, что современная ось «Север — Юг» — это прежде всего контейнеры, интермодальные терминалы и единые цифровые таможенные стандарты.", "metric_label": "Маршрут «Викинга»", "metric_value": "~1 734 км"}, {"id": "polesie", "num": 4, "title": "Полесье и водный путь E40", "subtitle": "Брест • Днепровско-Бугский канал • Припять", "tag": "Экономика vs Экология", "color": "#0284c7", "lon": 26.1, "lat": 52.12, "routes": ["e40"], "summary": "Самый обсуждаемый современный аналог древнего водного пути — магистраль E40 длиной более 2000 км от Гданьска до Херсона, проходящая через весь юг Беларуси.", "facts": ["<strong>Инфраструктура:</strong> для прохода крупных барж класса Va требуется дноуглубление Припяти, строительство новых шлюзов, плотин и реконструкция Днепровско-Бугского канала.", "<strong>Аргументы «ЗА»:</strong> дешёвая перевозка массовых грузов (щебень, лес, зерно, контейнеры), развитие речных портов (Брест, Пинск, Мозырь) и водного туризма.", "<strong>Аргументы «ПРОТИВ»:</strong> угроза уникальным болотам и поймам Полесья («лёгким Европы»), колоссальная стоимость (десятки миллиардов евро) и риск подъёма радиоактивного ила на участке Припяти вблизи чернобыльской зоны."], "belarus_role": "Белорусский участок Припяти и Днепровско-Бугского канала — ключевое звено E40, но его реализация требует баланса между транзитной выгодой и экологической безопасностью.", "metric_label": "Протяжённость E40", "metric_value": "~2 000+ км"}, {"id": "gomel", "num": 5, "title": "Восточный транзит: Гомель и коридор № IX", "subtitle": "Автомагистраль М8/Е95 • Железная дорога", "tag": "Наземная магистраль", "color": "#dc2626", "lon": 30.98, "lat": 52.43, "routes": ["corridor9", "viking"], "summary": "Панъевропейский транспортный коридор № IX — главная сухопутная артерия «Север — Юг» Восточной Европы, соединяющая Финляндию и Россию через восток Беларуси с Украиной, Румынией и Грецией.", "facts": ["<strong>Трасса М8 / Е95:</strong> проходит с севера на юг через Витебскую, Могилёвскую и Гомельскую области (граница РФ — Езерище — Витебск — Орша — Могилёв — Гомель — Новая Гута).", "<strong>Преимущество перед реками:</strong> круглогодичная работа вне зависимости от зимнего ледостава и летнего обмеления рек.", "<strong>Единая колея:</strong> на участке от Санкт-Петербурга через Беларусь до Одессы действует широкая ж/д колея 1520 мм, что избавляет от перестановки вагонов."], "belarus_role": "Восточная ось Беларуси остаётся важнейшей транспортной артерией, связывающей страну с северными портами (Санкт-Петербург, Усть-Луга) и южными направлениями.", "metric_label": "Ширина колеи", "metric_value": "1 520 мм"}, {"id": "threeseas", "num": 6, "title": "«Триморье» и магистраль Via Carpatia", "subtitle": "Польша • Страны Балтии • Восточная Европа (ЕС)", "tag": "Политико-экономический союз", "color": "#7c3aed", "lon": 22.4, "lat": 50.6, "routes": ["viacarpatia"], "summary": "Помимо транспортных коридоров, в XXI веке возникли политико-экономические инициативы, объединяющие страны между Балтийским, Чёрным и Адриатическим морями.", "facts": ["<strong>Инициатива трёх морей («Триморье»):</strong> платформа стран ЕС (Польша, Литва, Латвия, Эстония, Чехия, Словакия, Венгрия, Румыния, Болгария, Хорватия, Словения, Австрия, Греция) для совместных проектов в транспорте, энергетике (СПГ-терминалы, газопроводы) и цифровых сетях.", "<strong>Via Carpatia и Rail Baltica:</strong> скоростная автомагистраль от Клайпеды до Салоник и новая железная дорога европейской колеи (1435 мм), строящиеся в обход Беларуси.", "<strong>Балтийско-Черноморский союз (БЧС):</strong> историко-геополитическая концепция интеграции стран региона, которая активно обсуждалась с 1990-х гг., но осталась на уровне идеи."], "belarus_role": "Развитие альтернативных маршрутов внутри ЕС создаёт прямую конкуренцию белорусскому транзиту, перетягивая часть европейских грузопотоков западнее.", "metric_label": "Участников «Триморья»", "metric_value": "13 стран ЕС"}, {"id": "south", "num": 7, "title": "Южные ворота: Чёрное и Эгейское моря", "subtitle": "Одесса • Херсон • Бухарест • Салоники • Стамбул", "tag": "Выход к Средиземноморью", "color": "#be123c", "lon": 29.2, "lat": 44.6, "routes": ["ancient", "e40", "corridor9", "viking", "viacarpatia"], "summary": "Южное окончание всех коридоров «Север — Юг» открывает странам Северной и Восточной Европы выход в Средиземное море, на Ближний Восток, в Северную Африку и через Суэцкий канал — в Азию.", "facts": ["<strong>Исторический финал:</strong> в древности маршрут вёл к Константинополю (ныне Стамбул) — богатейшей столице Византийской империи.", "<strong>Современные хабы:</strong> порты Одесса, Черноморск, Херсон, Констанца (Румыния), Варна (Болгария), Александруполис и Салоники (Греция).", "<strong>Экономический смысл:</strong> прямой сухопутно-речной коридор позволяет избежать долгого морского огибания Западной Европы вокруг Гибралтара."], "belarus_role": "Доступ к южным незамерзающим портам — ключ к диверсификации внешней торговли и выходу на быстрорастущие рынки Азии, Африки и Ближнего Востока.", "metric_label": "Экономия морского пути", "metric_value": "до 3–4 тыс. км"}];
+
+  const quizData = [
+    {
+      q: "1. Какой современный водный проект считается прямым географическим аналогом древнего пути «из варяг в греки» через территорию Беларуси?",
+      options: [
+        "Водный путь E40 (Гданьск — Припять — Днепр — Херсон)",
+        "Автомагистраль Via Carpatia",
+        "Железная дорога Rail Baltica",
+        "Северный морской путь"
+      ],
+      correct: 0,
+      explain: "Верно! Магистраль E40 связывает Балтийское и Чёрное моря через Вислу, Днепровско-Бугский канал, Припять и Днепр."
+    },
+    {
+      q: "2. Как назывался совместный проект контейнерного поезда, связавшего порты Балтики (Клайпеду) через Минск с портами Чёрного моря (Одессой)?",
+      options: [
+        "«Славянский экспресс»",
+        "«Викинг»",
+        "«Триморье»",
+        "«Восточный ветер»"
+      ],
+      correct: 1,
+      explain: "Правильно! Поезд комбинированного транспорта «Викинг» (запущен в 2003 г.) преодолевал маршрут между морями примерно за двое суток."
+    },
+    {
+      q: "3. Какой главный экологический риск вызывает споры вокруг строительства водного пути E40 на белорусском участке?",
+      options: [
+        "Загрязнение Балтийского моря нефтью",
+        "Пересыхание Западной Двины у Полоцка",
+        "Нарушение экосистемы болот Полесья и риск подъёма радиоактивного ила на Припяти",
+        "Вырубка Беловежской пущи"
+      ],
+      correct: 2,
+      explain: "Точно! Дноуглубление и строительство плотин на Припяти угрожают уникальным поймам Полесья и затрагивают территории вблизи чернобыльской зоны."
+    },
+    {
+      q: "4. Какие три моря объединяет политико-инфраструктурная инициатива стран ЕС «Триморье»?",
+      options: [
+        "Северное, Балтийское и Белое",
+        "Балтийское, Чёрное и Адриатическое",
+        "Чёрное, Каспийское и Азовское",
+        "Балтийское, Средиземное и Красное"
+      ],
+      correct: 1,
+      explain: "Отлично! «Инициатива трёх морей» объединяет 13 стран ЕС между Балтийским, Чёрным и Адриатическим морями."
+    }
+  ];
+
+  // State
+  let currentMarkerIdx = 0;
+  const activeLayers = new Set(["ancient", "e40", "corridor9", "viking", "viacarpatia"]);
+
+  // Elements
+  const navTabs = document.querySelectorAll(".nav-tab");
+  const panelViews = document.querySelectorAll(".panel-view");
+  const layerPills = document.querySelectorAll(".layer-pill");
+  const mapMarkers = document.querySelectorAll(".map-marker");
+  const pointStepper = document.getElementById("pointStepper");
+  const markerContent = document.getElementById("markerContent");
+
+  // Build stepper
+  markersData.forEach((m, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "step-dot";
+    btn.textContent = m.num;
+    btn.title = m.title;
+    btn.addEventListener("click", () => selectMarker(idx, true));
+    pointStepper.appendChild(btn);
+  });
+
+  function switchTab(tabName) {
+    navTabs.forEach(t => t.classList.toggle("active", t.dataset.tab === tabName));
+    panelViews.forEach(v => v.classList.toggle("active", v.id === "view-" + tabName));
+  }
+
+  navTabs.forEach(tab => {
+    tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+  });
+
+  function updateLayersUI() {
+    layerPills.forEach(pill => {
+      const l = pill.dataset.layer;
+      const on = activeLayers.has(l);
+      pill.classList.toggle("off", !on);
+      const grp = document.getElementById("route-" + l);
+      if (grp) {
+        grp.classList.toggle("hidden", !on);
+        grp.classList.remove("dimmed");
+      }
+    });
+    const tsZone = document.getElementById("three-seas-zone");
+    if (tsZone) tsZone.classList.toggle("hidden", !activeLayers.has("viacarpatia"));
+  }
+
+  layerPills.forEach(pill => {
+    pill.addEventListener("click", () => {
+      const l = pill.dataset.layer;
+      if (activeLayers.has(l)) {
+        if (activeLayers.size > 1) activeLayers.delete(l);
+      } else {
+        activeLayers.add(l);
+      }
+      updateLayersUI();
+    });
+  });
+
+  document.getElementById("resetLayersBtn").addEventListener("click", () => {
+    ["ancient", "e40", "corridor9", "viking", "viacarpatia"].forEach(l => activeLayers.add(l));
+    updateLayersUI();
+  });
+
+  function selectMarker(idx, switchToExplorer = false) {
+    currentMarkerIdx = (idx + markersData.length) % markersData.length;
+    const m = markersData[currentMarkerIdx];
+
+    if (switchToExplorer) switchTab("explorer");
+
+    // Highlight marker on map
+    mapMarkers.forEach(el => el.classList.toggle("active", el.dataset.id === m.id));
+
+    // Highlight stepper
+    document.querySelectorAll(".step-dot").forEach((dot, i) => {
+      dot.classList.toggle("active", i === currentMarkerIdx);
+    });
+
+    // Render detail card
+    const factsHtml = m.facts.map(f => `<li>${f}</li>`).join("");
+    markerContent.innerHTML = `
+      <span class="badge-tag" style="background:${m.color}">${m.tag}</span>
+      <h2 class="detail-title">${m.num}. ${m.title}</h2>
+      <div class="detail-subtitle">${m.subtitle}</div>
+      <div class="detail-summary" style="border-left-color:${m.color}">${m.summary}</div>
+      <div class="metric-box">
+        <span>${m.metric_label}</span>
+        <strong>${m.metric_value}</strong>
+      </div>
+      <ul class="facts-list">${factsHtml}</ul>
+      <div class="belarus-callout">
+        <h4>Значение для Беларуси</h4>
+        <p>${m.belarus_role}</p>
+      </div>
+    `;
+  }
+
+  mapMarkers.forEach((el, idx) => {
+    el.addEventListener("click", () => selectMarker(idx, true));
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        selectMarker(idx, true);
+      }
+    });
+  });
+
+  document.getElementById("prevMarkerBtn").addEventListener("click", () => selectMarker(currentMarkerIdx - 1));
+  document.getElementById("nextMarkerBtn").addEventListener("click", () => selectMarker(currentMarkerIdx + 1));
+
+  // Project card click -> focus route on map
+  document.querySelectorAll(".project-card").forEach(card => {
+    card.addEventListener("click", () => {
+      const focusRoute = card.dataset.focusRoute;
+      if (!activeLayers.has(focusRoute)) {
+        activeLayers.add(focusRoute);
+        updateLayersUI();
+      }
+      document.querySelectorAll(".route-group").forEach(grp => {
+        grp.classList.toggle("dimmed", grp.dataset.route !== focusRoute);
+      });
+      const tsZone = document.getElementById("three-seas-zone");
+      if (tsZone) tsZone.classList.toggle("hidden", focusRoute !== "viacarpatia");
+    });
+  });
+
+  // Pros & Cons filtering
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const pcItems = document.querySelectorAll(".pc-item");
+  filterBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      filterBtns.forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const cat = btn.dataset.cat;
+      pcItems.forEach(item => {
+        item.classList.toggle("hidden", cat !== "all" && item.dataset.cat !== cat);
+      });
+    });
+  });
+
+  // Quiz logic
+  let qIndex = 0;
+  let score = 0;
+  let answered = false;
+
+  function renderQuiz() {
+    const box = document.getElementById("quizContainer");
+    if (qIndex >= quizData.length) {
+      box.innerHTML = `
+        <div style="text-align:center; padding:12px 6px;">
+          <div style="font-size:2.2rem; margin-bottom:8px;">🏆</div>
+          <h3 style="color:var(--navy); margin-bottom:6px;">Викторина завершена!</h3>
+          <p style="font-size:0.95rem; color:var(--ink-muted); margin-bottom:14px;">Ваш результат: <strong>${score} из ${quizData.length}</strong> правильных ответов.</p>
+          <button class="btn-nav primary" id="restartQuizBtn" style="max-width:220px;">Пройти ещё раз</button>
+        </div>
+      `;
+      document.getElementById("restartQuizBtn").addEventListener("click", () => {
+        qIndex = 0; score = 0; answered = false; renderQuiz();
+      });
+      return;
+    }
+
+    const item = quizData[qIndex];
+    answered = false;
+    const optsHtml = item.options.map((opt, idx) =>
+      `<button class="quiz-opt" data-idx="${idx}">${opt}</button>`
+    ).join("");
+
+    box.innerHTML = `
+      <div class="quiz-q">${item.q}</div>
+      <div class="quiz-opts">${optsHtml}</div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="quiz-footer">
+        <span>Вопрос ${qIndex + 1} из ${quizData.length} • Счёт: ${score}</span>
+        <button class="btn-nav primary" id="nextQuizBtn" style="flex:0 0 auto; padding:7px 14px; display:none;">Далее →</button>
+      </div>
+    `;
+
+    const optBtns = box.querySelectorAll(".quiz-opt");
+    const feedback = document.getElementById("quizFeedback");
+    const nextBtn = document.getElementById("nextQuizBtn");
+
+    optBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (answered) return;
+        answered = true;
+        const chosen = Number(btn.dataset.idx);
+        optBtns.forEach(b => b.disabled = true);
+        if (chosen === item.correct) {
+          score++;
+          btn.classList.add("correct");
+          feedback.style.background = "#dcfce7";
+          feedback.style.color = "#14532d";
+          feedback.textContent = "✅ " + item.explain;
+        } else {
+          btn.classList.add("wrong");
+          optBtns[item.correct].classList.add("correct");
+          feedback.style.background = "#fee2e2";
+          feedback.style.color = "#7f1d1d";
+          feedback.textContent = "❌ Не совсем так. " + item.explain;
+        }
+        feedback.classList.add("show");
+        nextBtn.style.display = "inline-block";
+      });
+    });
+
+    nextBtn.addEventListener("click", () => {
+      qIndex++;
+      renderQuiz();
+    });
+  }
+
+  // Init
+  updateLayersUI();
+  selectMarker(0);
+  renderQuiz();
+</script>
+</body>
+</html>
